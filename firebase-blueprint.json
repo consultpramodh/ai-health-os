@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with health goals and preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Auth UID" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "calorieTarget": { "type": "number" },
+        "proteinTarget": { "type": "number" },
+        "activeBurnTarget": { "type": "number" },
+        "stepTarget": { "type": "number" },
+        "defaultDashboardMode": { "type": "string", "enum": ["Quick", "Detailed"] },
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "gender": { "type": "string" },
+        "goal": { "type": "string" },
+        "theme": { "type": "string", "enum": ["Light", "Dark", "System"] },
+        "region": { "type": "string" },
+        "cuisines": { "type": "array", "items": { "type": "string" } },
+        "religiousRestrictions": { "type": "array", "items": { "type": "string" } },
+        "reportFrequency": { "type": "string", "enum": ["Daily", "Weekly", "Bi-weekly", "Monthly"] },
+        "streak": {
+          "type": "object",
+          "properties": {
+            "workouts": { "type": "number" },
+            "nutrition": { "type": "number" },
+            "current": { "type": "number" },
+            "best": { "type": "number" }
+          }
+        },
+        "completedOnboarding": { "type": "boolean" },
+        "dietaryPreferences": { "type": "array", "items": { "type": "string" } },
+        "allergies": { "type": "array", "items": { "type": "string" } },
+        "healthConditions": { "type": "array", "items": { "type": "string" } },
+        "notificationPreferences": {
+          "type": "object",
+          "properties": {
+            "meals": { "type": "boolean" },
+            "workouts": { "type": "boolean" },
+            "reminders": { "type": "boolean" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email"]
+    },
+    "Meal": {
+      "title": "Meal",
+      "description": "A single meal entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "type": { "type": "string" },
+        "phase": { "type": "string", "enum": ["Start", "Middle", "End"] },
+        "time": { "type": "string" },
+        "name": { "type": "string" },
+        "cals": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "status": { "type": "string" },
+        "done": { "type": "boolean" },
+        "ingredients": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "name", "cals"]
+    },
+    "Exercise": {
+      "title": "Exercise",
+      "description": "A single exercise in a workout",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "section": { "type": "string", "enum": ["Warm-up", "Workout", "Cool down"] },
+        "name": { "type": "string" },
+        "sets": { "type": "number" },
+        "reps": { "type": "string" },
+        "rest": { "type": "number" },
+        "muscle": { "type": "string" },
+        "calories": { "type": "number" },
+        "done": { "type": "boolean" },
+        "loggedSets": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "name"]
+    },
+    "GroceryItem": {
+      "title": "GroceryItem",
+      "description": "Item in the grocery list",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "qty": { "type": "string" },
+        "category": { "type": "string" },
+        "checked": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["manual", "meal-plan", "pantry"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name"]
+    },
+    "PantryItem": {
+      "title": "PantryItem",
+      "description": "Item in the pantry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "qty": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["In stock", "Low", "Use first"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Main user document"
+    },
+    "users/{userId}/meals/{mealId}": {
+      "schema": "Meal",
+      "description": "User meals"
+    },
+    "users/{userId}/exercises/{exerciseId}": {
+      "schema": "Exercise",
+      "description": "User exercises"
+    },
+    "users/{userId}/groceries/{groceryId}": {
+      "schema": "GroceryItem",
+      "description": "User shopping list"
+    },
+    "users/{userId}/pantry/{pantryId}": {
+      "schema": "PantryItem",
+      "description": "User pantry"
+    }
+  }
+}

@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. MASTER DENY
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- PHASE 3: PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- PHASE 4: VALIDATION HELPERS ---
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'email']) &&
+             data.userId == request.auth.uid &&
+             data.email is string && data.email.size() <= 256 &&
+             (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 256)) &&
+             (!('calorieTarget' in data) || data.calorieTarget is number) &&
+             (!('proteinTarget' in data) || data.proteinTarget is number) &&
+             (!('activeBurnTarget' in data) || data.activeBurnTarget is number) &&
+             (!('stepTarget' in data) || data.stepTarget is number) &&
+             (!('defaultDashboardMode' in data) || data.defaultDashboardMode in ['Quick', 'Detailed']);
+    }
+
+    function isValidMeal(data) {
+      return data.keys().hasAll(['userId', 'date', 'name', 'cals']) &&
+             data.userId == request.auth.uid &&
+             data.date is string && data.date.size() <= 64 &&
+             data.name is string && data.name.size() <= 256 &&
+             data.cals is number &&
+             (!('phase' in data) || data.phase in ['Start', 'Middle', 'End']) &&
+             (!('protein' in data) || data.protein is number) &&
+             (!('carbs' in data) || data.carbs is number) &&
+             (!('fat' in data) || data.fat is number) &&
+             (!('done' in data) || data.done is bool) &&
+             (!('ingredients' in data) || (data.ingredients is list && data.ingredients.size() <= 50));
+    }
+
+    function isValidExercise(data) {
+      return data.keys().hasAll(['userId', 'date', 'name']) &&
+             data.userId == request.auth.uid &&
+             data.date is string && data.date.size() <= 64 &&
+             data.name is string && data.name.size() <= 256 &&
+             (!('section' in data) || data.section in ['Warm-up', 'Workout', 'Cool down']) &&
+             (!('sets' in data) || data.sets is number) &&
+             (!('loggedSets' in data) || data.loggedSets is number) &&
+             (!('done' in data) || data.done is bool);
+    }
+
+    function isValidGroceryItem(data) {
+      return data.keys().hasAll(['userId', 'name']) &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() <= 256 &&
+             (!('qty' in data) || (data.qty is string && data.qty.size() <= 64)) &&
+             (!('checked' in data) || data.checked is bool) &&
+             (!('source' in data) || data.source in ['manual', 'meal-plan', 'pantry']);
+    }
+
+    function isValidPantryItem(data) {
+      return data.keys().hasAll(['userId', 'name']) &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() <= 256 &&
+             (!('status' in data) || data.status in ['In stock', 'Low', 'Use first']);
+    }
+
+    // --- MATCH BLOCKS ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidUserProfile(incoming());
+
+      match /meals/{mealId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidMeal(incoming());
+        allow update: if isOwner(userId) && isValidMeal(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      match /exercises/{exerciseId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidExercise(incoming());
+        allow update: if isOwner(userId) && isValidExercise(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      match /groceries/{groceryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidGroceryItem(incoming());
+        allow update: if isOwner(userId) && isValidGroceryItem(incoming());
+        allow delete: if isOwner(userId);
+      }
+
+      match /pantry/{pantryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPantryItem(incoming());
+        allow update: if isOwner(userId) && isValidPantryItem(incoming());
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
