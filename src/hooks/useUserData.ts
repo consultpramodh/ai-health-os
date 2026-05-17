@@ -62,6 +62,8 @@ export function useUserData() {
         dietaryPreferences: [],
         allergies: [],
         healthConditions: [],
+        customAllergy: "",
+        customHealthCondition: "",
         notificationPreferences: { meals: true, workouts: true, reminders: true }
       };
 

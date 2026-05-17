@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 import { 
@@ -8,7 +9,32 @@ import {
   getDocFromServer,
   Firestore
 } from "firebase/firestore";
-import firebaseConfig from "../../firebase-applet-config.json";
+// Use environment variables for configuration to avoid leaking secrets in source control
+// For client-side Vite apps, variables must be prefixed with VITE_
+const envConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+};
+
+// Fallback logic to support local development and AI Studio environment
+let firebaseConfig: any = envConfig;
+
+if (!envConfig.apiKey) {
+  try {
+    // We use a dynamic import here to allow the app to boot even if the config file is missing
+    // and let the user know they need to set up environment variables.
+    // @ts-ignore
+    const localConfig = await import("../../firebase-applet-config.json");
+    firebaseConfig = localConfig.default || localConfig;
+  } catch (e) {
+    console.warn("Firebase environment variables missing and firebase-applet-config.json not found.");
+  }
+}
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);

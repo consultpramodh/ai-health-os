@@ -20,6 +20,8 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
     dietaryPreferences: [] as string[],
     allergies: [] as string[],
     healthConditions: [] as string[],
+    customAllergy: "",
+    customHealthCondition: "",
     calorieTarget: 2200,
     proteinTarget: 170
   });
@@ -60,16 +62,16 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
             <div className="space-y-2">
               <label className="text-xs font-bold text-white/70 uppercase tracking-widest">Height (CM)</label>
               <input 
-                type="number" value={data.height} 
-                onChange={e => setData({...data, height: Number(e.target.value)})}
+                type="number" value={data.height || ""} 
+                onChange={e => setData({...data, height: e.target.value === "" ? 0 : Number(e.target.value)})}
                 className="w-full bg-white/10 border border-white/20 p-4 rounded-xl focus:border-white/50 outline-none text-white font-medium" 
               />
             </div>
             <div className="space-y-2">
               <label className="text-xs font-bold text-white/70 uppercase tracking-widest">Weight (KG)</label>
               <input 
-                type="number" value={data.weight} 
-                onChange={e => setData({...data, weight: Number(e.target.value)})}
+                type="number" value={data.weight || ""} 
+                onChange={e => setData({...data, weight: e.target.value === "" ? 0 : Number(e.target.value)})}
                 className="w-full bg-white/10 border border-white/20 p-4 rounded-xl focus:border-white/50 outline-none text-white font-medium" 
               />
             </div>
@@ -193,8 +195,8 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
         <div className="space-y-8 py-8">
           <div>
             <label className="text-xs font-bold text-white/70 uppercase tracking-wider">Allergies</label>
-            <div className="grid grid-cols-2 gap-2 mt-3">
-              {["Nuts", "Dairy", "Gluten", "Shellfish", "Soy", "Eggs"].map(opt => (
+            <div className="grid grid-cols-3 gap-2 mt-3">
+              {["Nuts", "Dairy", "Gluten", "Shellfish", "Soy", "Eggs", "Other"].map(opt => (
                 <button
                   key={opt}
                   onClick={() => toggle('allergies', opt)}
@@ -207,11 +209,22 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                 </button>
               ))}
             </div>
+            {data.allergies.includes("Other") && (
+              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
+                <input 
+                  type="text" 
+                  placeholder="Specify other allergies..."
+                  value={data.customAllergy}
+                  onChange={e => setData({...data, customAllergy: e.target.value})}
+                  className="w-full bg-white/10 border border-white/20 p-3 rounded-xl outline-none text-white text-sm focus:border-white/40"
+                />
+              </motion.div>
+            )}
           </div>
           <div>
-            <label className="text-xs font-bold text-white/70 uppercase tracking-wider">Health Conditions (Workout Restrictions)</label>
+            <label className="text-xs font-bold text-white/70 uppercase tracking-wider">Health Conditions</label>
             <div className="grid grid-cols-2 gap-2 mt-3">
-              {["Back Pain", "Knee Issues", "Heart Condition", "High Blood Pressure", "Asthma"].map(opt => (
+              {["Back Pain", "Knee Issues", "Heart Condition", "HBP", "Asthma", "Other"].map(opt => (
                 <button
                   key={opt}
                   onClick={() => toggle('healthConditions', opt)}
@@ -224,6 +237,17 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                 </button>
               ))}
             </div>
+            {data.healthConditions.includes("Other") && (
+              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
+                <input 
+                  type="text" 
+                  placeholder="Specify other conditions..."
+                  value={data.customHealthCondition}
+                  onChange={e => setData({...data, customHealthCondition: e.target.value})}
+                  className="w-full bg-white/10 border border-white/20 p-3 rounded-xl outline-none text-white text-sm focus:border-white/40"
+                />
+              </motion.div>
+            )}
           </div>
           <button onClick={next} className="w-full bg-white text-black py-4 rounded-2xl font-bold hover:bg-white/90 transition-colors">Next</button>
         </div>
