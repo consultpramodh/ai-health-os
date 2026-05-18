@@ -45,7 +45,9 @@ export function useUserData() {
       const defaults = {
         height: 175,
         weight: 70,
-        gender: "Not specified",
+        age: 25,
+        targetWeight: 70,
+        gender: "Male",
         goal: "Be healthier",
         calorieTarget: 2200,
         proteinTarget: 170,
@@ -64,6 +66,9 @@ export function useUserData() {
         healthConditions: [],
         customAllergy: "",
         customHealthCondition: "",
+        syncHealthConnect: false,
+        profilePicture: "",
+        profilePictureType: "initials", // initials, avatar, character, custom
         notificationPreferences: { meals: true, workouts: true, reminders: true }
       };
 

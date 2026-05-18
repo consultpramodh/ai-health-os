@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import { 
   Sparkles, Search, Camera, Bell, User, Flame, Apple, Target, Wallet, Bot, Settings, 
   Activity, Utensils, Dumbbell, LogOut, Wifi, WifiOff, Menu, X, ChevronLeft, ChevronRight, ShieldAlert,
-  TrendingUp, Globe, Moon, Sun, Monitor, Clock
+  TrendingUp, Globe, Moon, Sun, Monitor, Clock, Smartphone
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
@@ -327,7 +327,17 @@ export default function App() {
                 </div>
                 <button className="rounded-2xl bg-white/10 p-3 hover:bg-white/20 transition-colors"><Bell size={22} /></button>
                 <button className="rounded-2xl bg-white p-1 text-black h-12 w-12 flex items-center justify-center overflow-hidden shrink-0 shadow-lg shadow-white/5 border border-white/20">
-                  {user.photoURL ? <img src={user.photoURL} className="w-full h-full object-cover" /> : <User size={24} />}
+                  {profile.profilePictureType === "custom" && profile.profilePicture ? (
+                    <img src={profile.profilePicture} className="w-full h-full object-cover" />
+                  ) : (profile.profilePictureType === "avatar" || profile.profilePictureType === "character") ? (
+                    <span className="text-xl">{profile.profilePicture}</span>
+                  ) : user.photoURL ? (
+                    <img src={user.photoURL} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-sm font-bold">
+                      {(profile.fullName || user.displayName || "?").split(" ").map((n: any) => n[0]).join("").toUpperCase().slice(0, 2)}
+                    </span>
+                  )}
                 </button>
               </div>
             </header>
@@ -416,8 +426,8 @@ export default function App() {
                               <div className="absolute inset-0 border-b-2 border-white/20 border-dashed translate-y-[-10%]" />
                            </div>
                            <div className="flex justify-between mt-4">
-                              <p className="text-xs text-white/40 font-mono italic">-- Projected: {profile.weight - 2}kg</p>
-                              <p className="text-xs text-white font-mono font-bold">Actual: {profile.weight}kg</p>
+                              <p className="text-xs text-white/40 font-mono italic">-- Target Node: {profile.targetWeight}kg</p>
+                              <p className="text-xs text-white font-mono font-bold">Current: {profile.weight}kg</p>
                            </div>
                         </div>
 
@@ -452,6 +462,14 @@ export default function App() {
                                   <input 
                                     type="number" defaultValue={profile.weight} 
                                     onBlur={e => userData.updateProfile({ weight: Number(e.target.value) })}
+                                    className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 w-full focus:border-white/40 outline-none transition-colors" 
+                                  />
+                                </div>
+                                <div>
+                                  <label className="text-xs font-bold text-white/30 uppercase tracking-widest block mb-2">Target Weight (KG)</label>
+                                  <input 
+                                    type="number" defaultValue={profile.targetWeight} 
+                                    onBlur={e => userData.updateProfile({ targetWeight: Number(e.target.value) })}
                                     className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 w-full focus:border-white/40 outline-none transition-colors" 
                                   />
                                 </div>
@@ -495,6 +513,17 @@ export default function App() {
                                     <span key={a} className="px-4 py-2 bg-[#ff375f]/10 text-[#ff375f] border border-[#ff375f]/20 rounded-xl text-xs font-bold">{a}</span>
                                  )) : <span className="text-white/20 text-xs italic">No biological restrictions recorded.</span>}
                                </div>
+                               {profile.allergies.includes("Other") && (
+                                  <div className="mt-3">
+                                    <input 
+                                      type="text" 
+                                      defaultValue={profile.customAllergy}
+                                      onBlur={e => userData.updateProfile({ customAllergy: e.target.value })}
+                                      placeholder="Specify other allergies..."
+                                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff375f]/40 transition-colors"
+                                    />
+                                  </div>
+                               )}
                              </div>
                              <div>
                                <label className="text-xs font-bold text-white/20 uppercase tracking-widest mb-3 block">Cultural/Religious Boundaries</label>
@@ -511,6 +540,17 @@ export default function App() {
                                     <span key={c} className="px-4 py-2 bg-white/10 text-white/70 border border-white/10 rounded-xl text-xs font-medium">{c}</span>
                                  )) : <span className="text-white/20 text-xs italic">System clear for all physical loads.</span>}
                                </div>
+                               {profile.healthConditions.includes("Other") && (
+                                  <div className="mt-3">
+                                    <input 
+                                      type="text" 
+                                      defaultValue={profile.customHealthCondition}
+                                      onBlur={e => userData.updateProfile({ customHealthCondition: e.target.value })}
+                                      placeholder="Specify other health conditions..."
+                                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-white/30 transition-colors"
+                                    />
+                                  </div>
+                               )}
                              </div>
                              <button 
                                 onClick={() => userData.updateProfile({ completedOnboarding: false })}
@@ -545,6 +585,26 @@ export default function App() {
                                     <span className="text-[10px] font-bold uppercase">{t.id}</span>
                                   </button>
                                 ))}
+                              </div>
+                           </div>
+                           <div className="mt-8 space-y-4">
+                              <div className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5 hover:border-white/10 transition-colors">
+                                <div className="flex items-center gap-3">
+                                  <Smartphone className="text-white/40" size={20} />
+                                  <div>
+                                    <p className="text-sm font-bold text-white">Sync with Health Connect</p>
+                                    <p className="text-[10px] text-white/40 uppercase tracking-wider">Android Ecosystem Integration</p>
+                                  </div>
+                                </div>
+                                <button 
+                                  onClick={() => userData.updateProfile({ syncHealthConnect: !profile.syncHealthConnect })}
+                                  className={cx(
+                                    "w-12 h-6 rounded-full transition-all relative",
+                                    profile.syncHealthConnect ? "bg-white" : "bg-white/10"
+                                  )}
+                                >
+                                  <div className={cx("absolute top-1 w-4 h-4 rounded-full transition-all", profile.syncHealthConnect ? "bg-black left-7" : "bg-white/40 left-1")} />
+                                </button>
                               </div>
                            </div>
                            <div className="mt-8 space-y-4">

@@ -129,6 +129,8 @@ export type UserProfile = {
   // Personal Details
   height?: number; 
   weight?: number; 
+  age?: number;
+  targetWeight?: number;
   gender?: string;
   goal?: string;
   // Targets
@@ -148,6 +150,11 @@ export type UserProfile = {
   dietaryPreferences: string[];
   allergies: string[];
   healthConditions: string[];
+  customAllergy?: string;
+  customHealthCondition?: string;
+  syncHealthConnect?: boolean;
+  profilePicture?: string;
+  profilePictureType?: "initials" | "avatar" | "character" | "custom";
   // Progress Reports
   reportFrequency: ReportFrequency;
   lastReportDate?: string;
